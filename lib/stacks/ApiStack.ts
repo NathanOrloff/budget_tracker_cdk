@@ -24,6 +24,7 @@ export class ApiStack extends cdk.Stack {
       runtime: lambda.Runtime.PROVIDED_AL2023,
       architecture: lambda.Architecture.ARM_64,
       handler: 'bootstrap',
+      timeout: cdk.Duration.seconds(30),
       code: lambda.Code.fromAsset(path.join(__dirname, PATH_TO_ROOT), {
         bundling: {
           image: cdk.DockerImage.fromRegistry('golang:1.26-alpine'),
@@ -61,6 +62,10 @@ export class ApiStack extends cdk.Stack {
     const createLinkToken = api.root.addResource('create-link-token');
     createLinkToken.addMethod('GET', new apigateway.LambdaIntegration(apiFn), authOptions);
 
+    const budget = api.root.addResource('budget');
+    budget.addMethod('GET', new apigateway.LambdaIntegration(apiFn), authOptions);
+    budget.addMethod('POST', new apigateway.LambdaIntegration(apiFn), authOptions);
+
     const exchangePublicToken = api.root.addResource('exchange-public-token');
     exchangePublicToken.addMethod('POST', new apigateway.LambdaIntegration(apiFn), authOptions);
 
@@ -69,6 +74,7 @@ export class ApiStack extends cdk.Stack {
       runtime: lambda.Runtime.PROVIDED_AL2023,
       architecture: lambda.Architecture.ARM_64,
       handler: 'bootstrap',
+      timeout: cdk.Duration.minutes(15),
       code: lambda.Code.fromAsset(path.join(__dirname, PATH_TO_ROOT), {
         bundling: {
           image: cdk.DockerImage.fromRegistry('golang:1.26-alpine'),
